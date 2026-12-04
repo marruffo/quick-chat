@@ -1,6 +1,6 @@
 # Quick Chat · Un ratito juntos
 
-A small, mobile-first, bilingual English/Spanish chat for family and friends.
+A small, mobile-first, bilingual English/Spanish chat for family and friends. Supports text and compressed inline photos.
 
 ## Use it
 
@@ -8,17 +8,17 @@ Open https://marruffo.github.io/quick-chat/ on your phone. Enter a shared room w
 
 ## Ephemeral, not confidential
 
-- Each received message fades at 29.5 seconds and is removed at 30 seconds. Background tabs clean up on return. Reloading or leaving clears the screen. No history is fetched.
-- Messages live only in page memory; the app writes no messages to storage, a database, or logs. Only room and display name are remembered in localStorage.
+- No timed deletion or fading: received messages stay in memory for the entire room visit. Leaving, reloading, or closing clears the screen and returns to the join form. No history is fetched. The visible feed keeps the latest 150 entries, so heavy traffic may push older text/photos off sooner.
+- Messages and photos live only in page memory; the app writes no messages to storage, a database, or logs. Only room and display name are remembered in localStorage.
 - MQTT clean sessions, QoS 0, retain false, no offline send queue; retained incoming messages are ignored. Offline messages can be lost and are not replayed. New visitors only see new messages.
-- The public broker is outside our control: it and other subscribers may record traffic. Disappearing here cannot delete someone else's screenshots or copies.
+- The public broker is outside our control: it and other subscribers may record traffic. Clearing the screen here cannot delete someone else's screenshots or copies.
 - HTTPS and WSS encrypt transport, but this is **not end-to-end encrypted**. A room word is not a password; anyone can join, read, impersonate a name, or send messages. Never use for pastoral care, counseling, emergencies, or confidential information.
 
 ## Technical notes
 
 One index.html, no build step, no backend account. mqtt.js 5.10.4 loads from jsDelivr. Uses wss://broker.emqx.io:8084/mqtt and quickchat/v1/<sanitized-room>. Automatic reconnect every 2 seconds; subscription restores before sending is enabled. Public service availability is not guaranteed; some networks block port 8084. Online only. No infrastructure fallback is configured.
 
-Text is rendered with textContent, never HTML. Display names are capped at 40 characters and messages at 500. Oversized, malformed and retained packets are ignored. Feed capped at 150 messages to limit memory; heavy traffic may remove older messages sooner. A roster is deliberately omitted: anonymous public-broker presence is not dependable. noindex/nofollow/noarchive requests search engines not to index the page; this is not access control.
+Text is rendered with textContent, never HTML. Display names are capped at 40 characters and messages at 500. Oversized, malformed and retained packets are ignored. An approximate live count is shown, including yourself (never below 1 while in the room). Presence uses a separate room /presence topic, a 20-second heartbeat, join announcements with immediate peer responses, non-retained MQTT Last Will leave notifications, and a 90-second stale window checked every 5 seconds. Explicit Leave publishes a leave notification before disconnecting. Abrupt departures or sleeping phones can take roughly 90–95 seconds to disappear if the broker will is delayed. Counts represent connected browser sessions, not verified people; multiple tabs count separately. Public-broker presence is best effort and can be spoofed. noindex/nofollow/noarchive requests search engines not to index the page; this is not access control.
 
 ## Hosting
 
@@ -26,4 +26,17 @@ GitHub Pages: deploy from main, / (root). Edit index.html and commit to update. 
 
 ## Manual test checklist
 
-Use two independent browser sessions in the same fresh room: send both ways; check delivery in 1–2 seconds, fade/removal after 30 seconds, reload clears messages, and a new one-person room works. Test at 390px width and on real iPhone Safari and Android Chrome. Reconnect after a network interruption.
+Use two independent browser sessions in the same fresh room: send both ways; check delivery in 1–2 seconds and that messages remain past 60 seconds. Counts should reach 2, then 3 with a third session, and drop on Leave. Reload/Leave should clear messages and reset the join screen; a fresh solo room should show 1. Test at 390px width and on real iPhone Safari and Android Chrome. Reconnect after a network interruption.
+
+## Photos / Fotos
+
+Tap Photo / Foto, then Library / Galería or Camera / Cámara. A normal image picker and an optional environment-camera capture input are provided; exact choices depend on the phone/browser. Check the preview and tap Send photo. Photos and text are sent separately (no captions).
+
+Client-side canvas compression strips metadata and converts to JPEG: longest edge at most 1280px, quality reduced from 0.82 down to 0.46, then dimensions reduced if needed. Transparent images get a white background; animations become a still frame. Fine detail may soften. Unsupported formats (including HEIC on some browsers) get a friendly error; try JPEG/PNG. Source files are limited to 25 MB and 50 megapixels.
+
+Base64 image data is capped at 145,000 characters and the entire UTF-8 MQTT photo JSON payload at 150,000 bytes (roughly 150 KB, including base64 overhead). Broker limits and reliability are outside our control. Incoming packets over 150,000 bytes are ignored. Photo packets use the same room message topic, QoS 0 and retain false. The sender waits up to 10 seconds for its own broker echo before clearing the in-memory preview. On timeout/disconnect the preview remains for a manual retry; the same message ID prevents duplicate display. An echo confirms broker round-trip, not delivery to every participant. Reload/Leave clears the preview too. No files are uploaded to a storage service.
+
+Keep photos casual, not confidential: the broker and anyone in the room can copy them. Compression is not encryption.
+
+### Photo test checklist
+Send a JPEG from one of two sessions and confirm it appears inline in both. Verify a text message alongside it, outgoing payload below 150,000 bytes, retention past 60 seconds, reload/Leave clearing, and 390px layout. Test real-device camera/library behavior separately.
