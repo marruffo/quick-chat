@@ -30,7 +30,7 @@ Use two independent browser sessions in the same fresh room: send both ways; che
 
 ## Photos / Fotos
 
-Tap Photo / Foto, then Library / Galería or Camera / Cámara. A normal image picker and an optional environment-camera capture input are provided; exact choices depend on the phone/browser. Check the preview and tap Send photo. Photos and text are sent separately (no captions).
+Tap the orange + button (Photo / Foto), then Library / Galería or Camera / Cámara. A normal image picker and an optional environment-camera capture input are provided; exact choices depend on the phone/browser. Check the preview and tap Send photo. Photos and text are sent separately (no captions).
 
 Client-side canvas compression strips metadata and converts to JPEG: longest edge at most 1280px, quality reduced from 0.82 down to 0.46, then dimensions reduced if needed. Transparent images get a white background; animations become a still frame. Fine detail may soften. Unsupported formats (including HEIC on some browsers) get a friendly error; try JPEG/PNG. Source files are limited to 25 MB and 50 megapixels.
 
@@ -40,3 +40,17 @@ Keep photos casual, not confidential: the broker and anyone in the room can copy
 
 ### Photo test checklist
 Send a JPEG from one of two sessions and confirm it appears inline in both. Verify a text message alongside it, outgoing payload below 150,000 bytes, retention past 60 seconds, reload/Leave clearing, and 390px layout. Test real-device camera/library behavior separately.
+
+## Warm full-screen interface
+
+The single-room flow now uses a warm off-white/salmon palette inspired by the supplied reference: large friendly join typography, rounded inputs, orange primary controls, orange own-message bubbles with white text, neutral incoming bubbles with sender names above, and small local receipt timestamps. The chat fills the viewport: slim room/count/status bar, scrolling conversation, and bottom composer. There are no contact lists, conversation lists, filters, unread badges, voice messages, or saved conversations. Privacy guidance is on the join screen under Casual chats only.
+
+Layout uses 100dvh with visualViewport height adjustment for mobile keyboards, iPhone safe-area CSS insets on all sides, and large touch targets. Timestamps are local arrival times, not verified send times. They are not stored.
+
+## Typing indicator
+
+Typing events go to quickchat/v1/<room>/typing (non-retained, QoS 0). Only a session ID, display name and active flag are sent—not drafts or message contents. Active announcements are throttled to once per 2.5 seconds. A 4-second pause, blur, send, leaving, or hiding the page sends a stop where possible; receivers expire stale typing after 6.5 seconds (checked every 750ms). Typing text is rendered safely with textContent and cleared on leaving/reload. It is best effort on the same public broker and is not proof someone is present.
+
+### Redesign verification checklist
+
+At 390px, inspect join/chat, including simulated 44px top and 34px bottom safe areas. Exchange text and a JPEG between two sessions; check own/incoming colors, sender names and timestamps. Check count, real typing show/clear on silence/send, no horizontal overflow, and leave/reload clearing. Native iPhone/Android keyboard and camera testing is still recommended.
