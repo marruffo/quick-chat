@@ -54,3 +54,15 @@ Typing events go to quickchat/v1/<room>/typing (non-retained, QoS 0). Only a ses
 ### Redesign verification checklist
 
 At 390px, inspect join/chat, including simulated 44px top and 34px bottom safe areas. Exchange text and a JPEG between two sessions; check own/incoming colors, sender names and timestamps. Check count, real typing show/clear on silence/send, no horizontal overflow, and leave/reload clearing. Native iPhone/Android keyboard and camera testing is still recommended.
+
+## iPhone keyboard layout hardening
+
+The app root now follows visualViewport height, width, offsetTop and offsetLeft, listening to viewport resize AND scroll (plus window resize/orientation and focus changes). This keeps the conversation/composer inside the actually visible viewport when Safari pans while opening its keyboard. The feed shrinks in flex layout, keeps the latest messages visible when composing, and drops the home-indicator bottom padding while a software keyboard is detected. Sending restores focus with preventScroll. The viewport also requests interactive-widget=resizes-content where supported; Safari may ignore that hint.
+
+There are **no form elements anywhere**: joining and sending use explicit button handlers. The chat textarea has no form/name/required wrapper, uses autocomplete=off, and the hidden join inputs are disabled while chatting. Enter in a message remains a normal newline; use the orange send button to send. The whole-composer focus ring replaces the rectangular textarea outline.
+
+### Safari native accessory limitation
+
+The Previous/Next/Done (checkmark) accessory strip belongs to Safari, not the page. Removing form wrappers/autofill hooks is a best-effort cleanup, not a promise that Safari will hide it. The W3C Editing Group discussion records that web content currently has no supported opt-out: https://github.com/w3c/editing/issues/545 . A website cannot honestly guarantee removing this native row; the owner must confirm the result on the actual iPhone/iOS version. No private APIs, hidden-keyboard hacks, or contenteditable substitution were added.
+
+Automated checks can validate no-form markup, viewport event wiring, 390px widths, simulated keyboard height/offset changes and console errors. They do not emulate Safari's real keyboard, address bar animation, accessory strip, or native iPhone camera behavior.
