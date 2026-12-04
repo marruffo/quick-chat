@@ -8,7 +8,7 @@ Open https://marruffo.github.io/quick-chat/ on your phone. Enter a shared room w
 
 ## Ephemeral, not confidential
 
-- No timed deletion or fading: received messages stay in memory for the entire room visit. Leaving, reloading, or closing clears the screen and returns to the join form. No history is fetched. The visible feed keeps the latest 150 entries, so heavy traffic may push older text/photos off sooner.
+- No timed deletion or fading: received messages stay in memory for the entire room visit. Leaving clears the conversation and shows News; Return goes to the join form. Reloading starts at the join form; closing discards the page. No history is fetched. The visible feed keeps the latest 150 entries, so heavy traffic may push older text/photos off sooner.
 - Messages and photos live only in page memory; the app writes no messages to storage, a database, or logs. Only room and display name are remembered in localStorage.
 - MQTT clean sessions, QoS 0, retain false, no offline send queue; retained incoming messages are ignored. Offline messages can be lost and are not replayed. New visitors only see new messages.
 - The public broker is outside our control: it and other subscribers may record traffic. Clearing the screen here cannot delete someone else's screenshots or copies.
@@ -26,7 +26,7 @@ GitHub Pages: deploy from main, / (root). Edit index.html and commit to update. 
 
 ## Manual test checklist
 
-Use two independent browser sessions in the same fresh room: send both ways; check delivery in 1–2 seconds and that messages remain past 60 seconds. Counts should reach 2, then 3 with a third session, and drop on Leave. Reload/Leave should clear messages and reset the join screen; a fresh solo room should show 1. Test at 390px width and on real iPhone Safari and Android Chrome. Reconnect after a network interruption.
+Use two independent browser sessions in the same fresh room: send both ways; check delivery in 1–2 seconds and that messages remain past 60 seconds. Counts should reach 2, then 3 with a third session, and drop on Leave. Reload should clear messages and reset the join screen; Leave should clear messages and open News; Return should restore the join screen; a fresh solo room should show 1. Test at 390px width and on real iPhone Safari and Android Chrome. Reconnect after a network interruption.
 
 ## Photos / Fotos
 
@@ -66,3 +66,20 @@ There are **no form elements anywhere**: joining and sending use explicit button
 The Previous/Next/Done (checkmark) accessory strip belongs to Safari, not the page. Removing form wrappers/autofill hooks is a best-effort cleanup, not a promise that Safari will hide it. The W3C Editing Group discussion records that web content currently has no supported opt-out: https://github.com/w3c/editing/issues/545 . A website cannot honestly guarantee removing this native row; the owner must confirm the result on the actual iPhone/iOS version. No private APIs, hidden-keyboard hacks, or contenteditable substitution were added.
 
 Automated checks can validate no-form markup, viewport event wiring, 390px widths, simulated keyboard height/offset changes and console errors. They do not emulate Safari's real keyboard, address bar animation, accessory strip, or native iPhone camera behavior.
+
+
+## Sender names, colors, and joins
+
+Every incoming text/photo bubble has a darker, larger 14px sender label. Own bubbles retain the original orange/white design. Other display names map deterministically (NFC, trimmed, lowercase) to a 12-color warm pastel palette, with no color storage or shared state. Identical names share colors across devices; a finite palette can repeat for different names, so always use the visible name as identification, not color alone. Names are not authenticated. Named presence packets produce a bilingual join line once when that session is newly observed; heartbeats do not spam the feed. Older clients without named presence cannot produce a named join line. The 150-entry memory cap includes system join lines.
+
+## News after Leave / Noticias al salir
+
+Leave still disconnects MQTT and clears text, photos, typing, and presence, then opens a separate News view. Return to Quick Chat / Volver a Quick Chat restores the usual join screen without reconnecting automatically.
+
+The view fetches Google News US (NATION) then World (WORLD), US English RSS topics, client-side through https://api.rss2json.com/v1/api.json?rss_url= (public no-key endpoint). It shows up to 10 headlines per section, source names and approximate elapsed time when available; story links open a new tab with noopener/noreferrer. These are English headlines with bilingual interface labels. No chat contents, room word or display name are sent to the news service. Nothing new is stored.
+
+This is best-effort on free third-party public services: availability, CORS, quotas, RSS changes, freshness and converter caching are outside the app’s control. No account, API key, paid plan, server, analytics, or service fallback is configured. After 12 seconds a stalled load fails gracefully. Partial/complete failure shows friendly bilingual text and Retry; Return always works, including offline. It fetches only when News opens or Retry is tapped.
+
+The feature is isolated in the `newsView` closure, `#news` section and scoped `#news` CSS. To remove it, remove those blocks and restore `$('leave').onclick=leave`. The app currently intentionally uses a light color scheme; no dark mode existed or was added.
+
+Test on iPhone: multiple names and consecutive text/photo messages; stable colors after reload; own orange bubbles; join lines and count; typing; camera/library; keyboard showing/hiding and rotation; Leave opens News, US before World, story in new tab, Return restores join. Simulate offline news to check Retry and Return.
