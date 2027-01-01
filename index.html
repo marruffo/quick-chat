@@ -186,3 +186,17 @@ body,main,#welcome,#news,#chat,#chat #feed{background:var(--qc-bg);color:var(--q
 #chat #entry #entryRow #name:-webkit-autofill{ -webkit-text-fill-color:var(--qc-text);box-shadow:0 0 0 100px var(--qc-bg) inset}
 </style>
 </body></html>
+<style>#qcCreatedRooms{margin-top:24px;padding-top:16px;border-top:1px solid var(--qc-line);color:var(--qc-text)}#qcCreatedRooms h2{margin:0 0 6px;font-size:20px;color:var(--qc-text)}#qcCreatedRooms p{margin:0 0 10px;color:var(--qc-muted)}#qcCreatedRooms ul{list-style:none;margin:0;padding:0}#qcCreatedRooms li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--qc-line)}#qcCreatedRooms a{flex:1;min-width:0;overflow-wrap:anywhere;padding:10px 0}#qcCreatedRooms button{width:auto;min-height:44px;padding:8px 14px;background:var(--qc-panel);border:1px solid var(--qc-line);color:var(--qc-text)}</style>
+<script>(()=>{
+const result=document.getElementById('roomResult'), field=document.getElementById('roomLink'), key='quick-chat:created-rooms:v1';
+const section=document.createElement('section');section.id='qcCreatedRooms';section.setAttribute('aria-labelledby','qcCreatedTitle');section.innerHTML='<h2 id="qcCreatedTitle" tabindex="-1">Created rooms</h2><p>Saved in this browser. Deleting a saved link does not deactivate it.</p><ul></ul><p role="status"></p>';document.querySelector('#welcome .join-inner').append(section);
+const list=section.querySelector('ul'), status=section.querySelector('[role=status]');
+function link(value){try{const u=new URL(value),p=new URLSearchParams(u.hash.slice(1));return u.origin===location.origin&&u.pathname===location.pathname&&p.get('room')&&p.get('name')?u:null}catch{return null}}
+let rooms=[];function read(){try{const saved=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(saved))return saved.filter(h=>typeof h==='string'&&link(h))}catch{}return rooms}
+function save(next){rooms=next;try{localStorage.setItem(key,JSON.stringify(rooms));return true}catch{return false}}
+function render(){list.replaceChildren();for(const href of rooms){const u=link(href);if(!u)continue;const name=new URLSearchParams(u.hash.slice(1)).get('name');const row=document.createElement('li'),a=document.createElement('a'),b=document.createElement('button');a.href=u.href;a.textContent=name;a.onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();location.href=u.href;location.reload()};b.type='button';b.textContent='Delete';b.setAttribute('aria-label','Delete saved link for '+name);b.onclick=()=>{const saved=save(read().filter(h=>h!==href));render();status.textContent=saved?'Saved link deleted.':'Removed for now; browser storage is unavailable.';section.querySelector('h2').focus()};row.append(a,b);list.append(row)}}
+rooms=read();render();if(!rooms.length)status.textContent='No room links saved yet.';
+function record(){if(result.hidden)return;const u=link(field.value);if(!u)return;const saved=save([u.href,...read().filter(h=>h!==u.href)]);render();status.textContent=saved?'':'Browser storage is unavailable; this link may not be saved after leaving.'}
+new MutationObserver(record).observe(result,{attributes:true,attributeFilter:['hidden']});
+window.addEventListener('storage',e=>{if(e.key===key){rooms=read();render();status.textContent=rooms.length?'':'No room links saved yet.'}});
+})();</script>
