@@ -200,3 +200,8 @@ function record(){if(result.hidden)return;const u=link(field.value);if(!u)return
 new MutationObserver(record).observe(result,{attributes:true,attributeFilter:['hidden']});
 window.addEventListener('storage',e=>{if(e.key===key){rooms=read();render();status.textContent=rooms.length?'':'No room links saved yet.'}});
 })();</script>
+<style id="qc-empty-watermark">
+#chat #empty > :is(span,strong){display:none}
+#chat #empty:not([hidden])::before{content:"";display:block;flex:none;width:clamp(64px,19vw,96px);aspect-ratio:1;border-radius:36%;background:#1683d0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='white' d='M15 28l14 8V25l20 12v7l-14-8v10L15 35z'/%3E%3C/svg%3E") center/64% no-repeat;opacity:.46;pointer-events:none}
+:root[data-qc-theme=dark] #chat #empty:not([hidden])::before{background-color:#3289ce;opacity:.66}
+</style>
