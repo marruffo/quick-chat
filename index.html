@@ -176,4 +176,13 @@ body,main,#welcome,#news,#chat,#chat #feed{background:var(--qc-bg);color:var(--q
 
 #chat #qcSketch #qcBrush{background:var(--qc-panel);color:var(--qc-muted)}
 </style>
+<style id="qc-entry-contrast">
+#chat:has(#entry:not([hidden])) .topbar{background:var(--qc-panel);color:var(--qc-text);border-color:var(--qc-line)}
+#chat:has(#entry:not([hidden])) .topbar #roomTitle{color:var(--qc-text)}
+#chat:has(#entry:not([hidden])) .topbar #status{color:var(--qc-muted)}
+#chat #entry #entryRow #name{background:var(--qc-bg);color:var(--qc-text);-webkit-text-fill-color:var(--qc-text);caret-color:var(--qc-text);border:1px solid var(--qc-line)}
+#chat #entry #entryRow #name:is(:focus,:focus-visible,:active){background:var(--qc-bg);border:1px solid var(--qc-link);outline:2px solid var(--qc-link);outline-offset:1px}
+#chat #entry #entryRow #name::placeholder{color:var(--qc-muted);-webkit-text-fill-color:var(--qc-muted);opacity:1}
+#chat #entry #entryRow #name:-webkit-autofill{ -webkit-text-fill-color:var(--qc-text);box-shadow:0 0 0 100px var(--qc-bg) inset}
+</style>
 </body></html>
