@@ -155,4 +155,25 @@ body,main,#welcome,#news,#chat,#chat #feed{background:var(--qc-bg);color:var(--q
 #chat #qcUseSketch{background:var(--qc-action);color:#fff}
 #chat .message>time,#chat .tap-trigger{color:var(--qc-muted)}
 </style>
+<style id="qc-state-contrast">
+#welcome #roomResult,#tapPicker[open],.qc-sheet,#chat dialog#qcSketch{background:var(--qc-panel);color:var(--qc-text);border-color:var(--qc-line)}
+#roomResult h2,.qc-sheet h2,#chat #qcSketch h2{color:var(--qc-text);background:transparent}
+#welcome #roomResult :is(.hint,#copyStatus),.qc-sheet p,#chat #qcBrush,#chat .read-receipt{color:var(--qc-muted)}
+#welcome #roomResult input{background:var(--qc-bg);color:var(--qc-text);border-color:var(--qc-line)}
+#welcome #roomResult #openRoom,#tapPicker button,.qc-sheet :is(.qc-muted,.qc-close),#photoChoices .qc-sheet-actions button,#photoChoices #closeAttachments{background:var(--qc-panel);color:var(--qc-link);border-color:var(--qc-line)}
+#chat #qcSketch{color-scheme:inherit}
+#chat #qcSketch :is(header,footer),#chat #qcPalette button{background:var(--qc-panel);color:var(--qc-text)}
+#chat #qcSketch header button{color:var(--qc-text)}
+#chat #qcPalette{border-color:var(--qc-line)}
+#chat #qcPalette [aria-pressed=true] span{outline-color:var(--qc-link)}
+#chat #qcCanvas{background:#fff;color-scheme:light}
+#chat #voicePanel.recording #voiceStatus:before{color:var(--qc-warn)}
+#chat .status:before,#chat .typing-bubble i{background:var(--qc-muted)}
+#chat .status[data-on=true]:before{background:var(--qc-ok)}
+:where(#welcome,#chat,#news) button:disabled:not(.qc-theme){opacity:1}
+#welcome :is(#joinButton,#copyRoom):disabled,#chat :is(#entryRow button,#send,#sendPhoto,#voiceSend,#qcUseSketch,.voice-row button):disabled,#news :is(#newsReturn,#newsRetry):disabled{background:var(--qc-in);color:var(--qc-muted)}
+#chat #qcUndo:disabled{color:var(--qc-muted)}
+
+#chat #qcSketch #qcBrush{background:var(--qc-panel);color:var(--qc-muted)}
+</style>
 </body></html>
