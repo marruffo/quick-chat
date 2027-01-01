@@ -134,4 +134,25 @@ body,main,#welcome,#news,#chat,#chat #feed{background:var(--qc-bg);color:var(--q
 #qcCanvas{background:#fff}#chat #qcSketch{color-scheme:light}
 .qc-theme{flex:none;border:1px solid var(--qc-line);border-radius:50%;width:44px;height:44px;min-height:44px;padding:0;background:var(--qc-panel);color:var(--qc-text);font-size:21px;box-shadow:none;line-height:1}.join-inner>.qc-theme{float:right;margin-inline-start:8px}.news-heading>.qc-theme{margin-inline-start:auto;margin-inline-end:6px}#chat .top-actions{gap:5px}#chat #leave{padding-inline:8px}</style>
 <script id="qc-theme-js">(()=>{const root=document.documentElement,key='quick-chat-theme',buttons=[];let dark=false;try{dark=(localStorage.getItem(key)||'light')==='dark'}catch{}function paint(){root.dataset.qcTheme=dark?'dark':'light';for(const b of buttons){b.textContent=dark?'☀':'☾';b.setAttribute('aria-label','Dark mode');b.setAttribute('aria-checked',String(dark));b.title=dark?'Switch to light mode':'Switch to dark mode'}}function mount(){for(const [selector,position] of [['#welcome .join-inner','afterbegin'],['#chat #leave','beforebegin'],['#newsReturn','beforebegin']]){const el=document.querySelector(selector);if(!el)continue;const b=document.createElement('button');b.type='button';b.className='qc-theme';b.setAttribute('role','switch');b.onclick=()=>{dark=!dark;try{localStorage.setItem(key,dark?'dark':'light')}catch{}paint()};el.insertAdjacentElement(position,b);buttons.push(b)}paint()}paint();document.addEventListener('DOMContentLoaded',mount,{once:true})})();</script>
+<style id="qc-contrast-css">
+:root{--qc-ok:#2b6640;--qc-warn:#943d29;--qc-action:#0871ae}
+:root[data-qc-theme=dark]{--qc-ok:#a5dfb5;--qc-warn:#ffc0a9;--qc-action:#0871ae}
+#welcome :is(.brand,h1,h2,label),#chat :is(.room-info,#roomTitle),#news :is(h1,h2,h3){color:var(--qc-text)}
+#welcome input::placeholder,#chat #entryRow input::placeholder,#chat #message::placeholder{color:var(--qc-muted);opacity:1}
+#chat #entryRow input{background:var(--qc-panel);color:var(--qc-text);border-color:var(--qc-line)}
+#chat :is(#count,#status,#empty strong,#empty span,.tap-trigger),#chat:has(#entry:not([hidden])) :is(#status,#empty){color:var(--qc-muted)}
+#chat #status[data-on=true]{color:var(--qc-ok)}
+#welcome #notice,#chat #notice,#chat #entry #notice{color:var(--qc-warn)}
+#welcome .brand-icon{background:var(--qc-action);color:#fff}
+#welcome :is(#joinButton,#copyRoom),#chat :is(#entryRow button,#sendPhoto,#voiceSend,.voice-row button),#news :is(#newsReturn,#newsRetry){background:var(--qc-action);color:#fff}
+#welcome .link-actions .secondary,#chat :is(.quiet,#leave){background:var(--qc-panel);color:var(--qc-link);border-color:var(--qc-line)}
+#chat #feed .bubble time{color:var(--qc-muted)}
+#chat #feed .message.mine .bubble time{color:#fff}
+#chat #feed .message.mine .bubble time:not(:only-child){color:#fff}
+#chat .typing-bubble,#chat .message .bubble>.tap-badge{background:var(--qc-in);color:var(--qc-text)}
+#chat #feed .bubble :is(pre,code){color:inherit;background:transparent}
+#chat #qcSketch,#chat #qcSketch h2{background:#fff;color:#243c4e}
+#chat #qcUseSketch{background:var(--qc-action);color:#fff}
+#chat .message>time,#chat .tap-trigger{color:var(--qc-muted)}
+</style>
 </body></html>
